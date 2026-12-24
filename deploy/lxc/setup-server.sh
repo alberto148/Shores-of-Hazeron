@@ -22,7 +22,9 @@ chmod 600 "$here/farm.env"
 
 if [[ ! -f /etc/hazeron/ready ]]; then
     apt-get update -q
-    xargs -a "$here/packages-runtime.txt" apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends
+    # Skips the disk wait after every file, which takes many minutes on network storage.
+    apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends eatmydata
+    xargs -a "$here/packages-runtime.txt" eatmydata apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends
     id hazeron >/dev/null 2>&1 || useradd --system --home-dir /var/lib/hazeron hazeron
     install -d /etc/hazeron
 fi
@@ -43,7 +45,8 @@ EOF
 )
 
 setup_database() {
-    dpkg -s postgresql-14 >/dev/null 2>&1 || apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends postgresql-14
+    dpkg -s postgresql-14 >/dev/null 2>&1 || eatmydata apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends postgresql-14
+    sync
     local conf=/etc/postgresql/14/main
     echo "listen_addresses = '*'" > "$conf/conf.d/hazeron.conf"
     if ! grep -q '# hazeron$' "$conf/pg_hba.conf"; then

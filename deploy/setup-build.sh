@@ -4,4 +4,6 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-xargs -a packages-build.txt apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends
+# eatmydata skips the disk wait after every file, which takes many minutes on network storage.
+apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends eatmydata
+xargs -a packages-build.txt eatmydata apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends

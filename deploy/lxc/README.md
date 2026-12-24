@@ -37,7 +37,7 @@ On `hazeron-dev`, change the code in `/root/hazeron`, or in a git worktree per j
 deploy/lxc/dev-servers.sh
 ```
 
-It builds that checkout, runs it with its own database inside `hazeron-dev`, and checks that a login is accepted. Point
+It builds that checkout (compiled files are shared between worktrees), runs it with its own database inside `hazeron-dev`, and checks that a login is accepted. Point
 a game client at `hazeron-dev` to play on it. There is one set of these servers, so the last checkout to run it is the
 one that is up. `dev-servers.sh down --volumes` deletes its universe, and `/etc/hazeron/dev.env` has its passwords.
 

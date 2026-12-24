@@ -5,7 +5,8 @@ FROM ubuntu:22.04 AS toolchain
 ARG DEBIAN_FRONTEND=noninteractive
 COPY deploy/packages-build.txt /tmp/packages.txt
 RUN apt-get update \
-    && xargs -a /tmp/packages.txt apt-get install -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends eatmydata \
+    && xargs -a /tmp/packages.txt eatmydata apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 FROM toolchain AS build
@@ -24,7 +25,8 @@ FROM ubuntu:22.04 AS runtime
 ARG DEBIAN_FRONTEND=noninteractive
 COPY deploy/packages-runtime.txt /tmp/packages.txt
 RUN apt-get update \
-    && xargs -a /tmp/packages.txt apt-get install -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends eatmydata \
+    && xargs -a /tmp/packages.txt eatmydata apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 1000 hazeron \
     && install -d -o hazeron -g hazeron /var/lib/hazeron

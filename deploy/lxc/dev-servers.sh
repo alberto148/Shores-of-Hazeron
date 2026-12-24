@@ -3,9 +3,14 @@
 # The live servers are not involved. Anything after the script name goes to docker compose instead,
 # for example: dev-servers.sh logs -f scene-worker, or dev-servers.sh down --volumes for a new universe.
 set -euo pipefail
-repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-compose() { docker compose --project-directory "$repo" --env-file /etc/hazeron/dev.env "$@"; }
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+repo=$(cd "$here/../.." && pwd)
+compose() {
+    docker compose --project-directory "$repo" -f "$repo/compose.yaml" -f "$here/compose.dev.yaml" \
+        --env-file /etc/hazeron/dev.env "$@"
+}
 
 if (($#)); then compose "$@"; exit; fi
+"$here/build.sh"
 compose up --build --wait
 compose run --rm login-test

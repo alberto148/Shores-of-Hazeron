@@ -6,9 +6,9 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 "$here/../setup-build.sh"
-xargs -a "$here/../packages-runtime.txt" apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends
-apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends \
-    curl docker.io docker-buildx docker-compose-v2 gdb gh less postgresql-client ripgrep rsync tmux vim
+xargs -a "$here/../packages-runtime.txt" eatmydata apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends
+eatmydata apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends \
+    ccache curl docker.io docker-buildx docker-compose-v2 gdb gh less postgresql-client ripgrep rsync tmux vim
 
 install -d -m 700 /root/.ssh
 [[ -f /root/.ssh/id_ed25519 ]] || ssh-keygen -q -t ed25519 -N '' -C hazeron-dev -f /root/.ssh/id_ed25519

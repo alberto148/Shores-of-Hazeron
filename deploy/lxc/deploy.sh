@@ -6,14 +6,12 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 set -a; . /etc/hazeron/farm.env; set +a
 
-cmake -S "$repo" -B "$repo/build" -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build "$repo/build" --target servers AuLoginTest
+"$here/build.sh"
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-mkdir -p "$stage"/{lib,sql,setup}
-cp -r "$repo/build/bin" "$stage/bin"
-cp -a "$repo"/build/lib/*.so* "$stage/lib/"
+mkdir -p "$stage"/{sql,setup}
+cp -a "$repo/build/stage/out/." "$stage/"
 install -m 755 "$repo/docker/health-port.sh" "$stage/bin/health-port"
 cp "$repo"/shell.scripts/*.sql "$stage/sql/"
 cp -r "$repo/motds" "$stage/motds"
