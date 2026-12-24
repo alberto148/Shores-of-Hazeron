@@ -1,6 +1,7 @@
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 // $Id: dtloginserver.cpp,v 1.90 2022/04/07 22:42:44 daveh Exp $
 // Copyright (c) 2022 Hazeron Freehold LLC
+// Portions copyright (c) 2026 OpenShores
 // All rights reserved.
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 
@@ -1639,7 +1640,7 @@ void DtLoginServer::Defer(QTcpSocket& tcpSocket)
 		unsigned int server = key % serverMap.size();
 		it += server;
 		QString toServer;
-		if(m_LocalClient)
+		if(m_LocalClient && !qEnvironmentVariableIsSet("AU_PUBLIC_ENDPOINTS"))
 			toServer = (*it).m_PeerAddr;	// use peer address on LAN
 		else
 			toServer = (*it).m_NetName;		// use net name on internet
@@ -1694,7 +1695,7 @@ void DtLoginServer::CheckIn()
 	{
 		// The connection attempt succeeded.
 		QString netName = g_Au.InternetName();
-		quint16 netPort = AuUtil::LoginMasterPort();
+		quint16 netPort = auLoginServerApp->AdvertisedPort();
 
 		// Transmit the probe to the server and wait for a reply.
 		QByteArray ba;

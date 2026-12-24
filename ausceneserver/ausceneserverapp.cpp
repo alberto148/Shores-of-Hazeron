@@ -1,6 +1,7 @@
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 // $Id: ausceneserverapp.cpp,v 1.1253 2022/05/17 20:39:44 daveh Exp $
 // Copyright (c) 2022 Hazeron Freehold LLC
+// Portions copyright (c) 2026 OpenShores
 // All rights reserved.
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 
@@ -321,6 +322,13 @@ AuSceneServerApp::AuSceneServerApp(int& argc, char** argv) : QCoreApplication(ar
 			else
 				g_Au.Error("Chat server port not set. -cPORTNUMBER option needed.");
 		}
+
+		QString loginServer = qEnvironmentVariable("AU_LOGIN_SERVER");
+		if(!loginServer.isEmpty())
+			g_Au.SetLoginMaster(loginServer);
+		QString mailServer = qEnvironmentVariable("AU_MAIL_SERVER");
+		if(!mailServer.isEmpty())
+			g_Au.SetMailMaster(mailServer);
 
 		// Warn if server manager port not set.
 		if(mgrPort)

@@ -1,6 +1,7 @@
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 // $Id: dtmailserver.cpp,v 1.82 2022/04/07 21:51:57 daveh Exp $
 // Copyright (c) 2022 Hazeron Freehold LLC
+// Portions copyright (c) 2026 OpenShores
 // All rights reserved.
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 
@@ -577,7 +578,7 @@ void DtMailServer::Defer(QTcpSocket& tcpSocket)
 		unsigned int server = key % serverMap.size();
 		it += server;
 		QString toServer;
-		if(m_LocalClient)
+		if(m_LocalClient && !qEnvironmentVariableIsSet("AU_PUBLIC_ENDPOINTS"))
 			toServer = (*it).m_PeerAddr;	// use peer address on LAN
 		else
 			toServer = (*it).m_NetName;		// use net name on internet
@@ -632,7 +633,7 @@ void DtMailServer::CheckIn()
 	{
 		// The connection attempt succeeded.
 		QString netName = g_Au.InternetName();
-		quint16 netPort = AuUtil::MailMasterPort();
+		quint16 netPort = auMailServerApp->AdvertisedPort();
 
 		// Transmit the probe to the server and wait for a reply.
 		QByteArray ba;

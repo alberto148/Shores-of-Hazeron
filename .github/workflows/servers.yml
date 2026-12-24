@@ -1,0 +1,35 @@
+name: Servers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-login:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the servers
+        run: docker compose build
+      - name: Start the server farm
+        run: docker compose up --wait --wait-timeout 600
+      - name: Log in
+        run: docker compose run --rm login-test
+      - name: Refuse a wrong password
+        run: |
+          status=0
+          docker compose run --rm login-test AuLoginTest 127.0.0.1 local wrong || status=$?
+          test "$status" -eq 2
+      - name: Server logs
+        if: always()
+        run: docker compose ps --all; docker compose logs --tail 200

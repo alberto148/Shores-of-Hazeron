@@ -1,6 +1,7 @@
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 // $Id: aumailserverapp.cpp,v 1.48 2022/04/07 21:54:33 daveh Exp $
 // Copyright (c) 2022 Hazeron Freehold LLC
+// Portions copyright (c) 2026 OpenShores
 // All rights reserved.
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 
@@ -50,6 +51,7 @@ AuMailServerApp::AuMailServerApp(int& argc, char** argv) :
 	// Get default values that may be overridden by command line options.
 	bool isMaster = false;
 	QString netName;
+	quint16 advertisedPort = AuUtil::MailMasterPort();
 
 	// Parse command line.
 	QStringList args = arguments();
@@ -59,6 +61,11 @@ AuMailServerApp::AuMailServerApp(int& argc, char** argv) :
 		if((*it).left(2) == "-n")
 		{
 			netName = (*it).mid(2);
+		}
+		else if((*it).left(2) == "-p")
+		{
+			// -p parm is the port clients are told to use to reach this worker, e.g. a published container port.
+			advertisedPort = QVariant((*it).mid(2)).toUInt();
 		}
 		else if((*it) == "-master")
 		{
@@ -79,6 +86,12 @@ AuMailServerApp::AuMailServerApp(int& argc, char** argv) :
 		gp_AuGlobal = new AuGlobal("Hazeron Mail Worker", "Hazeron Freehold", AuGlobal::MailWorker);
 		g_Au.Log("Mail Worker Started");
 	}
+
+	m_AdvertisedPort = isMaster ? AuUtil::MailMasterPort() : advertisedPort;
+
+	QString loginServer = qEnvironmentVariable("AU_LOGIN_SERVER");
+	if(!loginServer.isEmpty())
+		g_Au.SetLoginMaster(loginServer);
 
 	// Configure internet name.
 	if(!netName.isEmpty())
@@ -421,8 +434,8 @@ bool AuMailServerApp::OpenDatabase(QSqlDatabase& db)
 	//   User: audog
 	//   Password: Gold
 	db.setDatabaseName("auMail");			// NOTE: Name is case sensitive.
-	db.setHostName("MailDb.Hazeron.net");
-	if(!db.open("audog","Gold"))
+	db.setHostName(qEnvironmentVariable("AU_MAIL_DB_HOST", "MailDb.Hazeron.net"));
+	if(!db.open("audog", qEnvironmentVariable("AU_DB_PASSWORD", "Gold")))
 	{
 		QSqlError er = db.lastError();
 		QString sdv = er.driverText();
