@@ -6,6 +6,7 @@
 #include "augl.h"						// MUST include before QtGui due to OpenGL definitions
 #include "auglobal.h"
 #include "aulogincomm.h"
+#include "dgdata.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <cstdio>
@@ -20,7 +21,8 @@ int main(int argc, char** argv)
 		return 64;
 	}
 
-	gp_AuGlobal = new AuGlobal("Hazeron Login Test", "Hazeron Freehold", AuGlobal::WebCGI);
+	// AuLoginComm writes the accepted account into the global data, so it needs a DgData.
+	gp_AuGlobal = new AuGlobal("Hazeron Login Test", "Hazeron Freehold", AuGlobal::WebCGI, new DgData);
 	g_Au.SetLoginMaster(args[1]);
 
 	AuLoginComm login;
