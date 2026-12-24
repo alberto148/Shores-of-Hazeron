@@ -1,6 +1,7 @@
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 // $Id: auloginserverapp.h,v 1.60 2022/04/15 20:44:06 daveh Exp $
 // Copyright (c) 2022 Hazeron Freehold LLC
+// Portions copyright (c) 2026 OpenShores
 // All rights reserved.
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 
@@ -761,6 +762,11 @@ public:
 		return m_ServerMap;
 	}
 
+	inline quint16 AdvertisedPort() const
+	{
+		return m_AdvertisedPort;
+	}
+
 	inline const QDateTime& TimeUp() const
 	{
 		return m_tmUp;
@@ -784,6 +790,7 @@ private:
 	QMutex								m_muServerMap;
 	QMap<QString, DhLoginServer>		m_ServerMap;			// Used by LoginMaster.
 	AuLoginServer						m_TcpServer;
+	quint16								m_AdvertisedPort;
 	QTimer*								m_timer;
 	DtLoginDb*							m_tLoginDb;
 	QDateTime							m_tmCheckIn;			// Last time checked in with Master.

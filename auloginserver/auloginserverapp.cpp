@@ -1,6 +1,7 @@
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 // $Id: auloginserverapp.cpp,v 1.54 2022/04/07 21:55:01 daveh Exp $
 // Copyright (c) 2022 Hazeron Freehold LLC
+// Portions copyright (c) 2026 OpenShores
 // All rights reserved.
 //-+---+---+---+---+---+---+---+---+---|---+---+---+---+---+---+-==+---+---+---|---+---+---+---+---+---+---+---+---+---+---+---+---|
 
@@ -113,6 +114,7 @@ AuLoginServerApp::AuLoginServerApp(int& argc, char** argv) : QCoreApplication(ar
 	// Get default values that may be overridden by command line options.
 	bool isMaster = false;
 	QString netName;
+	quint16 advertisedPort = AuUtil::LoginMasterPort();
 
 	// Parse command line.
 	QStringList args = arguments();
@@ -123,6 +125,11 @@ AuLoginServerApp::AuLoginServerApp(int& argc, char** argv) : QCoreApplication(ar
 			// -n parm enables worker server supplies it's network resolvable name.
 			// e.g. -nu2.Hazeron.net
 			netName = (*it).mid(2);
+		}
+		else if((*it).left(2) == "-p")
+		{
+			// -p parm is the port clients are told to use to reach this worker, e.g. a published container port.
+			advertisedPort = QVariant((*it).mid(2)).toUInt();
 		}
 		else if((*it) == "-master")
 		{
@@ -144,6 +151,8 @@ AuLoginServerApp::AuLoginServerApp(int& argc, char** argv) : QCoreApplication(ar
 		gp_AuGlobal = new AuGlobal("Hazeron Login Worker", "Hazeron Freehold", AuGlobal::LoginWorker);
 		g_Au.Log("Login Worker Started");
 	}
+
+	m_AdvertisedPort = isMaster ? AuUtil::LoginMasterPort() : advertisedPort;
 
 	// Configure internet name.
 	if(!netName.isEmpty())

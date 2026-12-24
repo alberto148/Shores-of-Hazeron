@@ -1,0 +1,6 @@
+# Used by dev-servers.sh: takes the programs from build.sh instead of compiling them again in Docker.
+services:
+  login-master:
+    build:
+      additional_contexts:
+        build: ./build/stage

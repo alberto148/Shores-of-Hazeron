@@ -1,0 +1,157 @@
+# Portions copyright (c) 2026 OpenShores
+# Adapted from https://github.com/Open-Shores/OpenShoresMain (063e763). See LICENSE.
+#
+# Local server farm: docker compose up --build --wait
+# Guide: docker/README.md
+
+name: hazeron
+
+x-server: &server
+  image: hazeron-server
+  # Built once, by login-master.
+  pull_policy: never
+  restart: unless-stopped
+  init: true
+  # The servers save to the database before they exit.
+  stop_grace_period: 30m
+  environment: &server-environment
+    AU_LOGIN_SERVER: login-worker
+    AU_MAIL_SERVER: mail-worker
+    AU_LOGIN_DB_HOST: postgres
+    AU_MAIL_DB_HOST: postgres
+    AU_UNIVERSE_DB_HOST: postgres
+    AU_DB_PASSWORD: ${AU_DB_PASSWORD:-Gold}
+    AU_PUBLIC_ENDPOINTS: "1"
+
+x-healthcheck: &healthcheck
+  timeout: 3s
+  interval: 10s
+  start_period: 180s
+  start_interval: 2s
+  retries: 3
+
+services:
+  postgres:
+    image: postgres:14-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hazeron-local}
+      AU_DB_OWNER_PASSWORD: ${AU_DB_OWNER_PASSWORD:-Light}
+      AU_DB_PASSWORD: ${AU_DB_PASSWORD:-Gold}
+      SERVER_LOGIN_PASSWORD: ${SERVER_LOGIN_PASSWORD:-Au*Server}
+      CREATE_LOCAL_PLAYER: "true"
+      LOCAL_PLAYER_NAME: ${LOCAL_PLAYER_NAME:-local}
+      LOCAL_PLAYER_PASSWORD: ${LOCAL_PLAYER_PASSWORD:-local}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sh:/docker-entrypoint-initdb.d/10-hazeron.sh:ro
+      - ./shell.scripts:/opt/hazeron/sql:ro
+    healthcheck:
+      <<: *healthcheck
+      # init.sh leaves this comment on the database as its last step.
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -U postgres -Atc \"SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = 'auUniverse'\" | grep -qx 'setup complete'"]
+
+  login-master:
+    <<: *server
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: ["AuLoginServer", "-master"]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:16757:16757"
+    networks:
+      default:
+        aliases: [login.hazeron.net]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "health-port", "16757"]
+
+  login-worker:
+    <<: *server
+    command: ["AuLoginServer", "-n${PUBLIC_HOST:-127.0.0.1}", "-p16767"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      login-master: { condition: service_healthy }
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:16767:16757"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "health-port", "16757"]
+
+  mail-master:
+    <<: *server
+    command: ["AuMailServer", "-master"]
+    depends_on:
+      login-worker: { condition: service_healthy }
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:16758:16758"
+    networks:
+      default:
+        aliases: [mail.hazeron.net]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "health-port", "16758"]
+
+  mail-worker:
+    <<: *server
+    command: ["AuMailServer", "-n${PUBLIC_HOST:-127.0.0.1}", "-p16768"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      mail-master: { condition: service_healthy }
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:16768:16758"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "health-port", "16758"]
+
+  scene-master:
+    <<: *server
+    command: ["AuSceneServer", "-master", "-m16762", "-lu1s0", "-w${SERVER_LOGIN_PASSWORD:-Au*Server}"]
+    depends_on:
+      login-worker: { condition: service_healthy }
+      mail-worker: { condition: service_healthy }
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:16759:16759"
+    networks:
+      default:
+        aliases: [scene.hazeron.net]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "health-port", "16756", "16759"]
+
+  scene-manager:
+    <<: *server
+    command: ["AuSceneServer", "-manager", "-n${PUBLIC_HOST:-127.0.0.1}", "-p16769", "-m16762", "-sscene-master",
+      "-lu1s1", "-w${SERVER_LOGIN_PASSWORD:-Au*Server}"]
+    depends_on:
+      scene-master: { condition: service_healthy }
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:16769:16769"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "health-port", "16756", "16769"]
+
+  scene-worker:
+    <<: *server
+    command: ["AuSceneServer", "-n${PUBLIC_HOST:-127.0.0.1}", "-p16800", "-c16801", "-m16762", "-sscene-manager",
+      "-t1", "-lu2s0", "-w${SERVER_LOGIN_PASSWORD:-Au*Server}"]
+    depends_on:
+      scene-manager: { condition: service_healthy }
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:16800:16800/tcp"
+      - "${BIND_ADDRESS:-127.0.0.1}:16800:16800/udp"
+      - "${BIND_ADDRESS:-127.0.0.1}:16801:16801"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "health-port", "16800", "16801"]
+
+  # docker compose run --rm login-test
+  login-test:
+    image: hazeron-server
+    pull_policy: never
+    profiles: [test]
+    network_mode: host
+    command: ["AuLoginTest", "${PUBLIC_HOST:-127.0.0.1}", "${LOCAL_PLAYER_NAME:-local}", "${LOCAL_PLAYER_PASSWORD:-local}"]
+
+volumes:
+  postgres-data:
