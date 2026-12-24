@@ -16,8 +16,9 @@ A full build is 528 steps. To check a change, start the servers and log in: `doc
 
 - **Cloud agents** clone from GitHub, work on their own branch and open a pull request.
 - **`hazeron-dev`**, a container on the homelab cluster, is for work that needs the running servers. Use one git
-  worktree per job under `/root/hazeron-wt`. `deploy/lxc/deploy.sh` puts a checkout on the live servers and
-  disconnects players, so deploy only what is merged unless Alberto asks for more. See `deploy/lxc/README.md`.
+  worktree per job. `deploy/lxc/deploy.sh` puts that worktree on `hazeron-master` and `hazeron-worker`, which are
+  development servers too, so deploy any branch to try it. Other jobs share those two servers. Ask Alberto before
+  deleting the universe. See `deploy/lxc/README.md`.
 - Cloud agents can't reach the homelab. If a change needs checking there, say so in the pull request.
 
 ## Rules

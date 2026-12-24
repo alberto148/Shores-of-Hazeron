@@ -7,7 +7,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 "$here/../setup-build.sh"
 xargs -a "$here/../packages-runtime.txt" apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends
-apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends curl gdb less postgresql-client ripgrep rsync tmux vim
+apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends curl gdb gh less postgresql-client ripgrep rsync tmux vim
 
 install -d -m 700 /root/.ssh
 [[ -f /root/.ssh/id_ed25519 ]] || ssh-keygen -q -t ed25519 -N '' -C hazeron-dev -f /root/.ssh/id_ed25519
@@ -26,3 +26,8 @@ LOCAL_PLAYER_PASSWORD=$(secret)
 EOF
     )
 fi
+
+# Claude Code. It stays off until someone signs in, see README.md.
+[[ -x /root/.local/bin/claude ]] || curl -fsSL https://claude.ai/install.sh | bash
+install -m 644 "$here/claude-remote-control.service" /etc/systemd/system/
+systemctl daemon-reload

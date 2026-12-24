@@ -38,7 +38,24 @@ deploy/lxc/deploy.sh
 ```
 
 It builds that checkout, installs it on both server containers, restarts them and checks that a login is accepted.
-Only changed files are recompiled. It disconnects players, and the universe is kept.
+Only changed files are recompiled. The universe is kept.
+
+All three containers are for development, so deploy any branch you want to try. To delete the universe and start over,
+ask Alberto first.
+
+### Claude Code on hazeron-dev
+
+It is installed but needs you to sign in once. On `hazeron-dev`:
+
+```bash
+cd /root/hazeron
+~/.local/bin/claude auth login
+~/.local/bin/claude remote-control --spawn worktree   # answer y to its questions, then stop it with Ctrl+C
+systemctl enable --now claude-remote-control
+gh auth login && gh auth setup-git                    # lets it push branches and open pull requests
+```
+
+After that you can start sessions there from the Claude app. Each one gets its own git worktree.
 
 ## Looking after it
 

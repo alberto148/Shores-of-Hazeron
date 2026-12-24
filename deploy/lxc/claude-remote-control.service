@@ -1,0 +1,15 @@
+# Lets Claude Code sessions run on hazeron-dev, each in its own git worktree. See README.md.
+[Unit]
+Description=Claude Code Remote Control for Shores of Hazeron
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+WorkingDirectory=/root/hazeron
+Environment=HOME=/root PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/root/.local/bin/claude remote-control --name hazeron-dev --spawn worktree
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
