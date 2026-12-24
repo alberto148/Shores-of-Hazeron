@@ -10,6 +10,10 @@ set -euo pipefail
 : "${LOCAL_PLAYER_NAME:=}"
 : "${LOCAL_PLAYER_PASSWORD:=}"
 
+# The scripts insert thousands of rows one at a time, which takes many minutes if each waits for a slow disk.
+# The last command waits, and saves everything before it too.
+export PGOPTIONS='-c synchronous_commit=off'
+
 server_hash=$(printf '%s' "$SERVER_LOGIN_PASSWORD" | sha1sum | awk '{print $1}')
 
 psql --username "$POSTGRES_USER" --dbname postgres --set=ON_ERROR_STOP=1 \
@@ -56,5 +60,5 @@ fi
 
 # compose.yaml's health check looks for this comment. PostgreSQL restarts normally after a failed
 # setup, so without it a half-filled database would look healthy.
-psql --username "$POSTGRES_USER" --dbname postgres --set=ON_ERROR_STOP=1 \
+PGOPTIONS='' psql --username "$POSTGRES_USER" --dbname postgres --set=ON_ERROR_STOP=1 \
     --command "COMMENT ON DATABASE \"auUniverse\" IS 'setup complete'"
