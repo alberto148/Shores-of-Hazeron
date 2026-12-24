@@ -1,0 +1,11 @@
+# The clients need more of the source than the servers, so they don't use .dockerignore.
+.git
+.github
+build
+dist
+compose.yaml
+deploy/lxc
+docker/README.md
+docker/postgres
+shell.scripts
+README

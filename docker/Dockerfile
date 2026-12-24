@@ -15,7 +15,7 @@ COPY . /src
 # The cache mount keeps object files between builds, so a source change only
 # recompiles what it affects.
 RUN --mount=type=cache,target=/build,sharing=locked \
-    cmake -S /src -B /build -G Ninja -DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
+    cmake -S /src -B /build -G Ninja -DCMAKE_BUILD_TYPE=${BUILD_TYPE} -DAU_BUILD_CLIENTS=OFF \
     && cmake --build /build --target servers AuLoginTest \
     && mkdir -p /out/lib \
     && cp -r /build/bin /out/bin \

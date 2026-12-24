@@ -1,15 +1,16 @@
 # Shores of Hazeron
 
-C++/Qt 5 game. The README describes the code. The servers build on Linux with CMake; the client has no CMake build yet.
+C++/Qt 5 game. The README describes the code. CMake builds the servers and the game clients for Linux.
 
 ## Build and check
 
 ```bash
 deploy/setup-build.sh        # once per machine, as root: installs the build packages
-cmake -S . -B build -G Ninja && cmake --build build --target servers AuLoginTest
+cmake -S . -B build -G Ninja && cmake --build build --target servers clients AuLoginTest
 ```
 
-A full build is 528 steps. To check a change, start the servers and log in: `docker compose up --build --wait`, then
+`docker/README.md` covers client packages. To check a change, start the servers and log in:
+`docker compose up --build --wait`, then
 `docker compose run --rm login-test`. GitHub Actions does the same on every pull request.
 
 ## Where work happens

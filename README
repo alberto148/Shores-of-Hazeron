@@ -144,7 +144,7 @@ Running the servers with Docker
 -------------------------------
 	All of the servers and their database can be built and run on one machine:
 		docker compose up --build --wait
-	See docker/README.md.
+	See docker/README.md. It also covers building the game client.
 
 Running the servers in LXC containers on Proxmox
 ------------------------------------------------
