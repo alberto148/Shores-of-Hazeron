@@ -68,6 +68,10 @@ done
 pvesm status --storage "$storage" --content rootdir | grep -q "^$storage " \
     || die "storage $storage does not exist here or does not hold containers"
 
+pvesm status --storage "$template_storage" --content vztmpl | grep -q "^$template_storage " \
+    || die "storage $template_storage does not exist here or does not hold templates"
+ip link show "$bridge" >/dev/null 2>&1 || die "there is no bridge $bridge on this node"
+
 template=$(pveam list "$template_storage" | grep -o "[^ ]*ubuntu-22\.04-standard[^ ]*" | sort -V | tail -1 || true)
 echo "Node $(hostname): bridge $bridge, disks on $storage, template ${template:-to be downloaded to $template_storage}"
 echo "  hazeron-master  $master_ip  2 cores, 2 GB RAM,  8 GB disk"
@@ -76,10 +80,12 @@ echo "  hazeron-dev     $dev_ip  8 cores, 8 GB RAM, 40 GB disk (builds $repo, $b
 [[ -z $dry_run ]] || exit 0
 
 if [[ -z $template ]]; then
-    pveam update
-    file=$(pveam available --section system | grep -o "ubuntu-22\.04-standard[^ ]*" | sort -V | tail -1)
-    [[ $file ]] || die "no Ubuntu 22.04 template is available"
-    pveam download "$template_storage" "$file"
+    # Proxmox VE 9 no longer lists this template for pveam, but still hosts it. The checksum is from Proxmox's
+    # signed list for version 8.
+    file=ubuntu-22.04-standard_22.04-1_amd64.tar.zst
+    pvesh create "/nodes/$(hostname)/storage/$template_storage/download-url" --content vztmpl --filename "$file" \
+        --url "https://download.proxmox.com/images/system/$file" --checksum-algorithm sha512 --checksum \
+        cf617c11232c3fbce1ba9f7146ac194561411c292c445b2a5c9affe5f09729f5c38315619de4d649ff63e31dd5b536ea081fdde1b7792e6e521d1694ac7c9cb8
     template="$template_storage:vztmpl/$file"
 fi
 

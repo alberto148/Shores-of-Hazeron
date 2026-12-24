@@ -19,6 +19,9 @@ curl -fsSLO https://raw.githubusercontent.com/alberto148/Shores-of-Hazeron/main/
 bash create-containers.sh --ips MASTER,WORKER,DEV --gateway ROUTER --storage STORAGE --dry-run
 ```
 
+Add `--bridge` if the node's network for containers isn't `vmbr0`, and `--nameserver` if the node uses a DNS server
+that only it can reach, such as `127.0.0.53`.
+
 Run it again without `--dry-run` to create them. It takes the next free container ids, and stops before creating
 anything if an address is in use or a container with one of these names exists. `--help` lists the other options,
 such as `--ssh-key` for logging in to `hazeron-dev` directly.
