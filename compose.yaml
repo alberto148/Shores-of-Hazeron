@@ -12,6 +12,8 @@ x-server: &server
   pull_policy: never
   restart: unless-stopped
   init: true
+  # The servers save to the database before they exit.
+  stop_grace_period: 30m
   environment: &server-environment
     AU_LOGIN_SERVER: login-worker
     AU_MAIL_SERVER: mail-worker

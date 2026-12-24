@@ -46,6 +46,12 @@ before you let anyone else connect. The game's protocol is not encrypted.
 Ports: 16757 to 16759 (login, mail and scene masters), 16767 to 16769 (login worker, mail worker, scene
 manager), 16800 (scene worker, TCP and UDP) and 16801 (chat).
 
+## Stopping
+
+The servers save the universe before they exit, so let `docker compose down` finish. The scene master normally
+warns players for 3 minutes first. The image skips that. To bring it back, change the first line of
+[shutdown.conf](shutdown.conf) to the number of seconds and rebuild.
+
 ## Building without Docker
 
 On Ubuntu 22.04, install the packages listed in the `toolchain` stage of [Dockerfile](Dockerfile), then:

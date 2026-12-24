@@ -45,6 +45,8 @@ RUN apt-get update \
     && install -d -o hazeron -g hazeron /var/lib/hazeron
 COPY --from=build /out/ /opt/hazeron/
 COPY motds /var/lib/hazeron/motds
+# Skips the scene master's 3 minute shutdown countdown.
+COPY --chown=hazeron:hazeron docker/shutdown.conf /var/lib/hazeron/shutdown.conf
 COPY --chmod=0755 docker/health-port.sh /opt/hazeron/bin/health-port
 ENV PATH=/opt/hazeron/bin:$PATH QT_QPA_PLATFORM=offscreen
 WORKDIR /var/lib/hazeron
