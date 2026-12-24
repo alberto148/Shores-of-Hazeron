@@ -1,4 +1,4 @@
-# Running the servers locally
+# Running the servers and the client
 
 You need Docker with Compose. From the top of the repository:
 
@@ -52,18 +52,38 @@ The servers save the universe before they exit, so let `docker compose down` fin
 warns players for 3 minutes first. The image skips that. To bring it back, change the first line of
 [shutdown.conf](shutdown.conf) to the number of seconds and rebuild.
 
+## The game client
+
+```bash
+docker build -f docker/client.Dockerfile --output dist .
+```
+
+This writes `dist/hazeron-linux-x64.tar.gz`. Unpack it and start the client with the address of a login server
+directly after `-a`, without a space:
+
+```bash
+./ShoresOfHazeron -a127.0.0.1
+```
+
+Without `-a`, the client looks for the original servers, which are gone. `HazeronCommander` (chat) and
+`HazeronMail` take the same option.
+
+The client uses the system's Qt 5.15, SDL2, OpenAL and OpenGL 3.2. On Ubuntu 22.04 or newer, install
+`libqt5opengl5 libqt5network5 libqt5sql5 libopenal1 libsdl2-2.0-0 libglu1-mesa`.
+
 ## Building without Docker
 
-On Ubuntu 22.04, install the packages listed in the `toolchain` stage of [Dockerfile](Dockerfile), then:
+On Ubuntu, run `deploy/setup-build.sh` as root to install the packages, then:
 
 ```bash
 cmake -S . -B build -G Ninja
-cmake --build build --target servers
+cmake --build build --target servers clients
+build/bin/AuSceneClient -a127.0.0.1
 ```
 
 ## Where this comes from
 
-The CMake helpers, the image, the Compose layout, the database setup and the server changes for containers are
+The CMake helpers, the images, the Compose layout, the database setup and the server changes for containers are
 adapted from [OpenShores](https://github.com/Open-Shores/OpenShoresMain), at commit `063e763`. OpenShores
 allows its additions to be used only as part of Shores of Hazeron or a game derived from it. See
 [LICENSE](../LICENSE).

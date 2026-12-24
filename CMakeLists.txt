@@ -2,7 +2,8 @@
 # Adapted from https://github.com/Open-Shores/OpenShoresMain (063e763) to this
 # repository's original folder layout. See LICENSE.
 #
-# Builds the Linux servers. The clients and tools still use the qmake Makefiles.
+# Builds the servers and the game clients for Linux. The tools still use the qmake
+# Makefiles.
 cmake_minimum_required(VERSION 3.21)
 
 project(ShoresOfHazeron VERSION 7.0 LANGUAGES CXX)
@@ -25,6 +26,9 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/archive")
 set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
 set(CMAKE_BUILD_RPATH "$ORIGIN/../lib")
 
+# docker/Dockerfile turns this off: its build context has no client source.
+option(AU_BUILD_CLIENTS "Build the game clients" ON)
+
 # augl/auglsl.h includes the header that the qmake Makefiles generate in .r
 # (release) or .d (debug).
 set(AU_OPENGL_VERSION "32" CACHE STRING "OpenGL shader version: 32, 33, or 41")
@@ -38,6 +42,9 @@ include(cmake/AuTargets.cmake)
 
 add_library(AuBuildSettings INTERFACE)
 target_include_directories(AuBuildSettings INTERFACE "${CMAKE_BINARY_DIR}/generated")
+# The clients include "../../linuxPlatform.h", a copy kept beside the checkout.
+# Without one, this folder makes that path find the repository's own file.
+target_include_directories(AuBuildSettings INTERFACE "${CMAKE_SOURCE_DIR}/cmake/templates")
 
 add_library(AuQt INTERFACE)
 target_link_libraries(AuQt INTERFACE
@@ -118,3 +125,7 @@ au_add_executable(AuLoginTest "${CMAKE_SOURCE_DIR}/tests/login")
 target_link_libraries(AuLoginTest PRIVATE AuLoginClient AuData AuGlobal AuUtil AuGL AuMath)
 
 add_custom_target(servers DEPENDS AuLoginServer AuMailServer AuSceneServer)
+
+if(AU_BUILD_CLIENTS)
+    include(cmake/Clients.cmake)
+endif()
