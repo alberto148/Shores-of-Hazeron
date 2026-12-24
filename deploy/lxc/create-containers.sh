@@ -94,7 +94,10 @@ fi
 create() { # name ip cores memory disk order; prints the new id
     local id
     id=$(pvesh get /cluster/nextid | tr -d '"')
-    local options=(--hostname "$1" --unprivileged 1 --features nesting=1 --onboot 1
+    local features=nesting=1
+    # Docker, for the private servers on hazeron-dev, needs keyctl.
+    [[ $1 != hazeron-dev ]] || features+=,keyctl=1
+    local options=(--hostname "$1" --unprivileged 1 --features "$features" --onboot 1
         --startup "order=$6,down=600"
         --cores "$3" --memory "$4" --swap 512 --rootfs "$storage:$5"
         --net0 "name=eth0,bridge=$bridge,ip=$2/$prefix,gw=$gateway"

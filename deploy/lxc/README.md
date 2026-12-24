@@ -6,7 +6,7 @@ One script creates three unprivileged Ubuntu 22.04 containers, builds the server
 | --- | --- |
 | `hazeron-master` | Login, mail and scene masters. Clients log in here. |
 | `hazeron-worker` | PostgreSQL, login and mail workers, scene manager and scene worker |
-| `hazeron-dev` | A checkout in `/root/hazeron`, the build tools, and SSH access to the other two |
+| `hazeron-dev` | A checkout in `/root/hazeron`, the build tools, private test servers, and SSH access to the other two |
 
 The scene master and scene manager can't share an address, so the servers need two containers.
 
@@ -31,17 +31,15 @@ If it fails after creating the containers, fix the cause and finish from `hazero
 
 ## Developing
 
-On `hazeron-dev`, change the code in `/root/hazeron`, or in a git worktree per job under `/root/hazeron-wt`, then:
+On `hazeron-dev`, change the code in `/root/hazeron`, or in a git worktree per job, then try it:
 
 ```bash
-deploy/lxc/deploy.sh
+deploy/lxc/dev-servers.sh
 ```
 
-It builds that checkout, installs it on both server containers, restarts them and checks that a login is accepted.
-Only changed files are recompiled. The universe is kept.
-
-All three containers are for development, so deploy any branch you want to try. To delete the universe and start over,
-ask Alberto first.
+It builds that checkout, runs it with its own database inside `hazeron-dev`, and checks that a login is accepted. Point
+a game client at `hazeron-dev` to play on it. There is one set of these servers, so the last checkout to run it is the
+one that is up. `dev-servers.sh down --volumes` deletes its universe, and `/etc/hazeron/dev.env` has its passwords.
 
 ### Claude Code on hazeron-dev
 
@@ -56,6 +54,17 @@ gh auth login && gh auth setup-git                    # lets it push branches an
 ```
 
 After that you can start sessions there from the Claude app. Each one gets its own git worktree.
+
+## Updating the live servers
+
+`hazeron-master` and `hazeron-worker` are live. Once a change is merged, update `/root/hazeron` to `main` and run:
+
+```bash
+deploy/lxc/deploy.sh
+```
+
+It builds that checkout, installs it on both live containers, restarts them and checks that a login is accepted.
+Only changed files are recompiled. It disconnects players, and the universe is kept.
 
 ## Looking after it
 
