@@ -113,7 +113,7 @@ for id in "$master" "$worker" "$dev"; do
 done
 
 pct exec "$dev" -- env DEBIAN_FRONTEND=noninteractive bash -c \
-    'apt-get update -q && apt-get install -yq --no-install-recommends ca-certificates git openssh-client'
+    'apt-get update -q && apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends ca-certificates git openssh-client'
 pct exec "$dev" -- git clone --branch "$branch" "$repo" /root/hazeron
 pct exec "$dev" -- /root/hazeron/deploy/lxc/setup-dev.sh "$master_ip" "$worker_ip"
 

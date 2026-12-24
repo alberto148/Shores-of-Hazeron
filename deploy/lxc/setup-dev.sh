@@ -6,8 +6,8 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 "$here/../setup-build.sh"
-xargs -a "$here/../packages-runtime.txt" apt-get install -yq --no-install-recommends
-apt-get install -yq --no-install-recommends curl gdb less postgresql-client ripgrep rsync tmux vim
+xargs -a "$here/../packages-runtime.txt" apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends
+apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends curl gdb less postgresql-client ripgrep rsync tmux vim
 
 install -d -m 700 /root/.ssh
 [[ -f /root/.ssh/id_ed25519 ]] || ssh-keygen -q -t ed25519 -N '' -C hazeron-dev -f /root/.ssh/id_ed25519

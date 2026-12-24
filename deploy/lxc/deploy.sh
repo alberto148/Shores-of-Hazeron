@@ -23,13 +23,17 @@ chmod 700 "$stage/setup"
 
 on() { ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new "root@$1" "${@:2}"; }
 
+# Two worktrees can build at once, but only one can deploy.
+exec 9>/run/hazeron-deploy.lock
+flock -n 9 || { echo "Waiting for another deploy to finish"; flock 9; }
+
 # Scene workers save to the database as they stop, so they go before everything they depend on.
 for unit in scene-worker scene-manager; do on "$WORKER_IP" "systemctl stop hazeron@$unit 2>/dev/null || true"; done
 on "$MASTER_IP" "systemctl stop 'hazeron@*'"
 on "$WORKER_IP" "systemctl stop 'hazeron@*'"
 
 for ip in "$WORKER_IP" "$MASTER_IP"; do
-    on "$ip" 'command -v rsync >/dev/null || { apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -yq rsync; }'
+    on "$ip" 'command -v rsync >/dev/null || { apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -yq rsync; }'
     rsync -a --delete "$stage/" "root@$ip:/opt/hazeron/"
 done
 on "$WORKER_IP" /opt/hazeron/setup/setup-server.sh worker

@@ -4,4 +4,4 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-xargs -a packages-build.txt apt-get install -yq --no-install-recommends
+xargs -a packages-build.txt apt-get -o DPkg::Lock::Timeout=600 install -yq --no-install-recommends
