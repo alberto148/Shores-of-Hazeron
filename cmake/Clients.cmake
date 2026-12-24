@@ -76,4 +76,6 @@ add_custom_command(OUTPUT "${client_data_stamp}"
     COMMENT "Copying the client's data files"
     VERBATIM)
 add_custom_target(AuClientData DEPENDS "${client_data_stamp}")
-add_dependencies(clients AuClientData)
+foreach(client AuSceneClient AuChatClient)
+    add_dependencies(${client} AuClientData)
+endforeach()
