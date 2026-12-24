@@ -1,0 +1,7 @@
+libgl1
+libglu1-mesa
+libopenal1
+libqt5network5
+libqt5opengl5
+libqt5sql5-psql
+libsdl2-2.0-0

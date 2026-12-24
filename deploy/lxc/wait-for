@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Waits until every HOST:PORT given accepts connections.
+for target in "$@"; do
+    until (exec 3<>"/dev/tcp/${target%:*}/${target##*:}") 2>/dev/null; do sleep 1; done
+done

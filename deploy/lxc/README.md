@@ -1,0 +1,54 @@
+# Running the servers in LXC containers on Proxmox
+
+One script creates three unprivileged Ubuntu 22.04 containers, builds the servers and starts them:
+
+| Container | Runs |
+| --- | --- |
+| `hazeron-master` | Login, mail and scene masters. Clients log in here. |
+| `hazeron-worker` | PostgreSQL, login and mail workers, scene manager and scene worker |
+| `hazeron-dev` | A checkout in `/root/hazeron`, the build tools, and SSH access to the other two |
+
+The scene master and scene manager can't share an address, so the servers need two containers.
+
+## Creating them
+
+You need three free addresses. As root on the Proxmox node, get the script and check the plan first:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/alberto148/Shores-of-Hazeron/main/deploy/lxc/create-containers.sh
+bash create-containers.sh --ips MASTER,WORKER,DEV --gateway ROUTER --storage STORAGE --dry-run
+```
+
+Run it again without `--dry-run` to create them. It takes the next free container ids, and stops before creating
+anything if an address is in use or a container with one of these names exists. `--help` lists the other options,
+such as `--ssh-key` for logging in to `hazeron-dev` directly.
+
+If it fails after creating the containers, fix the cause and finish from `hazeron-dev` with
+`deploy/lxc/deploy.sh`, or destroy the three new containers and start again.
+
+## Developing
+
+On `hazeron-dev`, change the code in `/root/hazeron`, or in a git worktree per job under `/root/hazeron-wt`, then:
+
+```bash
+deploy/lxc/deploy.sh
+```
+
+It builds that checkout, installs it on both server containers, restarts them and checks that a login is accepted.
+Only changed files are recompiled. It disconnects players, and the universe is kept.
+
+## Looking after it
+
+| Command | Where | What it does |
+| --- | --- | --- |
+| `systemctl status 'hazeron@*'` | either server | Shows each server |
+| `journalctl -fu hazeron@scene-worker` | `hazeron-worker` | Follows one server's log |
+| `cat /etc/hazeron/farm.env` | `hazeron-dev` | Shows the addresses, player account and generated passwords |
+
+The servers save the universe before they exit, and the database is on `hazeron-worker`. If you shut containers down
+by hand, stop `hazeron-master` first, then `hazeron-worker`, and allow more than the default 60 seconds, for example
+`pct shutdown ID --timeout 600`. When the whole node shuts down, Proxmox does this by itself.
+
+The database is only reachable from the two server containers. The game's protocol is not encrypted, so think
+twice before you forward its ports from the internet. Ports: 16757 to 16759 on the master; 16757, 16758, 16769,
+16800 (TCP and UDP) and 16801 on the worker.

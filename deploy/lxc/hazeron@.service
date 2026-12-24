@@ -1,0 +1,23 @@
+[Unit]
+Description=Hazeron %i
+After=network-online.target postgresql.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=hazeron
+EnvironmentFile=/etc/hazeron/farm.env
+EnvironmentFile=/etc/hazeron/%i.env
+Environment=QT_QPA_PLATFORM=offscreen
+WorkingDirectory=/var/lib/hazeron/%i
+# The servers start in any order and on two machines, so each waits for the ones it needs.
+ExecStartPre=/opt/hazeron/setup/wait-for $WAIT_FOR
+ExecStart=/usr/bin/env $COMMAND
+Restart=always
+RestartSec=5
+TimeoutStartSec=infinity
+# The servers save to the database before they exit.
+TimeoutStopSec=30min
+
+[Install]
+WantedBy=multi-user.target

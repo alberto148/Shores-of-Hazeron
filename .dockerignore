@@ -22,6 +22,7 @@ hashpack
 shell.scripts
 build
 compose.yaml
+deploy/lxc
 docker/README.md
 docker/postgres
 README

@@ -1,0 +1,10 @@
+build-essential
+cmake
+libgl1-mesa-dev
+libglu1-mesa-dev
+libopenal-dev
+libqt5opengl5-dev
+libsdl2-dev
+ninja-build
+qtbase5-dev
+qtbase5-dev-tools
